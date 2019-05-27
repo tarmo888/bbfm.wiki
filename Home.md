@@ -1,17 +1,15 @@
-# Requirement
-A Obyte light wallet to provide us with your merchant Obyte address (you do not need to run the heavy full wallet, we are running it for you). Download the wallet from https://obyte.org.
-
-If you want to use our Woocommerce plugin skip reading now and go to: https://wordpress.org/plugins/woobytes-gateway/
-
-Upon going live a _merchant_id_ and a _secret_key_. Contact us on https://obyte.org/discord to get your merchant_id and you secret_key.
+# Requirements
+* A Obyte light wallet to provide us with your merchant Obyte address (you do not need to run the heavy full wallet, we are running it for you). Download the wallet from https://obyte.org.
+* If you want to use our Woocommerce plugin skip reading now and go to: https://wordpress.org/plugins/woobytes-gateway/
+* Upon going live a _merchant_id_ and a _secret_key_. Contact us on https://obyte.org/discord #merchants channel to get your `merchant_id` and you `secret_key`.
 
 
 # Integration process
 
-**Step 1:** Either in _test_ mode or in _live_ mode, customize the Obyte quick payment button script with your merchant parameters and insert it in your checkout web page. The Obyte quick payment button init script has to be inserted in the header section of your checkout page and the button itself can be displayed anywhere on the page in a Div container. The _test_ mode triggers the whole notification process except there is **no real payment**. Once you are done with your tests, switch to _live_ mode by changing the "mode" parameter from "_test_" to "_live_" in the button init script.  
+**Step 1:** Either in _test_ mode or in _live_ mode, customize the Obyte quick payment button script with your merchant parameters and insert it in your checkout web page. Obyte quick payment button init script has to be inserted in the header section of your checkout page and the button itself can be displayed anywhere on the page in a Div container. The _test_ mode triggers the whole notification process except there is **no real payment**. Once you are done with your tests, switch to _live_ mode by changing the "mode" parameter from "_test_" to "_live_" in the button init script.  
 See example.html: https://github.com/tarmo888/bbfm/tree/master/bbfm_www/example 
 
-**Step 2:** We notify you (upon your choice), either by mail and/or by a GET or a POST to your server, when a payment for your sale has arrived and we simultaneously send you the payment to your merchant address minus our fee. At this stage you receive a first notification with an _unconfirmed_ "result" field. When the payment is confirmed by the network you receive a second notification with a _ok_ "result" field. Such notification of a confirmed payment typically takes between 5 to 15 minutes from the customer click to pay (live mode) or 1 minute (in test mode). You have then to handle the notification on your end so that you actualy process your customer order. You can process the delivery as soon as you received the _ok_ notification (processing on _unconfirmed_ notification is at your own risk!). In any case always check on your end that _**received_amount**_ does match _**amount_asked_in_B**_ before processing the order or contact your customer for missing Bytes (the event of an incomplete payment is not an error case on our end but it must be one on your end).
+**Step 2:** We notify you (upon your choice), either by mail and/or by a GET or a POST to your server, when a payment for your sale has arrived, we simultaneously send you the payment to your merchant address, minus our fee. At this stage you receive a first notification with an _unconfirmed_ "result" field. When the payment is confirmed by the network you receive a second notification with a _ok_ "result" field. Such notification of a confirmed payment typically takes between 5 to 15 minutes from the customer click to pay (live mode) or 1 minute (in test mode). You then have to handle the notification on your end so that you actualy process your customer order. You can process the delivery as soon as you received the _ok_ notification (processing on _unconfirmed_ notification is at your own risk!). In any case always check on your end that _**received_amount**_ does match _**amount_asked_in_B**_ before processing the order or contact your customer for missing Bytes (the event of an incomplete payment is not an error case on our end but it must be one on your end).
 
 # Parameters
 ## Step 1: Obyte payment button field list
@@ -29,14 +27,14 @@ See example.html: https://github.com/tarmo888/bbfm/tree/master/bbfm_www/example
 
 * **byteball_merchant_address** (mandatory): Your unique Obyte merchant address to receive your payment.
 
-* **merchant_id** (mandatory): In _test_ mode _**merchant_id**_ is _test_merchant_. Contact us on https://obyte.org/discord to get a merchant id when you first go live.
+* **merchant_id** (mandatory): In _test_ mode _**merchant_id**_ is _test_merchant_. Contact us on https://obyte.org/discord #merchants channel to get a merchant id when you first go live.
 
 * **mode** (mandatory): live | test. Are you testing the implementation or are you running the Obyte payment button from a production server? _(should match live or test and will be returned **as is** on **merchant_return_url**)_.
 
 * **attach** (optional): free text field (255 chars). Will be returned as is for your own convenience (must match /^[a-zA-Z0-9_.@,=?& -]{0,255}$/).
 
 * **qrcode** (optional): you can here indicate your own qrcode url mask to use the qrcode api of your choice, using {text} as url placeholder. By default, the Google QRCode API is used, that is to say the value is:
-'https://chart.googleapis.com/chart?chs=170x170&cht=qr&chl={text}&chld=H'
+'https://chart.googleapis.com/chart?chs=200x200&cht=qr&chl={text}&chld=H'
 But you can change it and choose for instance the Chinese liantu API by setting the value:
 'http://qr.liantu.com/api.php?text={text}&w=100'
 
@@ -66,4 +64,4 @@ _**WARNING! WARNING! WARNING!**_ Always check _**amount_asked_in_currency**_ doe
   _**WARNING! WARNING! WARNING!**_ You SHOULD re-calculate on your end the sha256 digest on each notification to check if it does match _sha256_digest_. An attacker could POST or GET to your merchant server a false notification but he will never be able to compute a correct _sha256_digest_. In _test_ mode _secret_key_ is _134c8nfWK4XrrfkgN1UJ9ytqae76d7uDbs_.
 * **attach**: free text field (255 chars) returned "as is" from step 1 for your own convenience.
 
-Note: if you filled in the optional **merchant_email** on step 1 you will receive the same information in an email plus possible alert email when - for any reason - we were not able to notify you on **merchant_return_url** (for example a server time out on your end). We advise you to provide the **merchant_email** in order to receive such alert emails. We strongly advise you to whitelist noreply@obyte-for-merchants.com
+Note: if you filled in the optional **merchant_email** on step 1 you will receive the same information in an email plus possible alert email when - for any reason - if we were not able to notify you on **merchant_return_url** (for example a server time out on your end). We advise you to provide the **merchant_email** in order to receive such alert emails. We strongly advise you to whitelist noreply@obyte-for-merchants.com
